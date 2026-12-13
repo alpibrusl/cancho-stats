@@ -113,14 +113,9 @@ jobs:
 
       - name: Build the compiler
         if: steps.compiler.outputs.cache-hit != 'true'
-        working-directory: cancho
+        working-directory: ${{ github.workspace }}
         run: |
-          channel=$(sed -n 's/^channel *= *"\([^"]*\)".*/\1/p' rust-toolchain.toml)
-          test -n "$channel"
-          rustup toolchain install "$channel" --profile minimal
-          export RUSTUP_TOOLCHAIN="$channel"
-          cargo --version
-          time cargo build --release -p cancho
+          time sh cancho/scripts/build-standalone.sh --seed --rev "$(git -C cancho rev-parse HEAD)" --out cancho/target/release
 
       - name: The compiler runs
         run: |
@@ -410,13 +405,9 @@ jobs:
 
       - name: Build the compiler
         if: steps.compiler.outputs.cache-hit != 'true'
-        working-directory: cancho
+        working-directory: ${{ github.workspace }}
         run: |
-          channel=$(sed -n 's/^channel *= *"\([^"]*\)".*/\1/p' rust-toolchain.toml)
-          test -n "$channel"
-          rustup toolchain install "$channel" --profile minimal
-          export RUSTUP_TOOLCHAIN="$channel"
-          cargo build --release -p cancho
+          sh cancho/scripts/build-standalone.sh --seed --rev "$(git -C cancho rev-parse HEAD)" --out cancho/target/release
 
       - name: The compiler runs
         run: |
